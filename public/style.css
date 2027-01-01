@@ -55,4 +55,7 @@ footer .action { margin-right: -18px; }
 #mini { margin-left: auto; }
 #uiRow { padding-right: 4px; }
 #ui { font: inherit; color: inherit; background: none; border: 0; border-radius: 4px; padding: 0 2px; }
+#help { flex: none; width: 28px; height: 28px; margin-right: -8px; border: 2px solid var(--control); border-radius: 50%; font: 15px/1 var(--title); }
+#help:hover { background: var(--sunk); }
+#help[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 #ui option { background: var(--bg); color: var(--text); }

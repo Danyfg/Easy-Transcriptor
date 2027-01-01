@@ -1,3 +1,4 @@
+import { guideOpen, paintGuide, setupGuide, toggleGuide } from "./guide.js";
 import { firstUi, paint, say } from "./texts.js";
 
 const $ = id => document.getElementById(id);
@@ -264,6 +265,7 @@ async function decode(file) {
 }
 async function openFile(file) {
   if (!file || isBusy()) return;
+  toggleGuide(false);
   failure = "";
   setBusy(true);
   try {
@@ -350,6 +352,7 @@ app.onCommand((name, value) => {
 function setUi(value) {
   ui = $("ui").value = value;
   paint(ui);
+  paintGuide(ui);
   $("status").textContent = t(statusMessage);
   showMetrics();
   render();
@@ -363,6 +366,9 @@ app.onSettings(s => {
 addEventListener("keydown", e => {
   if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
   const key = e.key.toLowerCase();
+  if (key === "f1") toggleGuide();
+  else if (key === "escape") toggleGuide(false);
+  if (guideOpen()) return;
   if (key === "m") choose("source", "mic");
   else if (key === "p") choose("source", "pc");
   else if (key === "a" && !isBusy()) $("file").click();
@@ -376,6 +382,11 @@ addEventListener("drop", e => { e.preventDefault(); document.body.dataset.drag =
 for (const [name, first] of [["source", "pc"], ["lang", ui]]) {
   (document.querySelector(`[name=${name}][value="${localStorage[name]}"]`) ?? document.querySelector(`[name=${name}][value=${first}]`)).checked = true;
 }
+setupGuide(order => {
+  if (order === "file") { if (!isBusy()) $("file").click(); }
+  else if (order === "dock") { if (!$("dock").checked) $("dock").click(); }
+  else app.command(order); // mini, licenses, repo
+});
 busy = true;
 statusMessage = "starting";
 setUi(ui);

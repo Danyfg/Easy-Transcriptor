@@ -1,0 +1,23 @@
+EASY-TRANSCRIPTOR · Tráiler
+
+easy-transcriptor-trailer-9x16.mp4      1080 × 1920, 14,5 s, 60 fps (Reels, TikTok, Shorts, historias)
+easy-transcriptor-trailer-4x5.mp4       1080 × 1350, 14,5 s, 60 fps (publicaciones de Instagram, Facebook, LinkedIn)
+…-en.mp4                                Los mismos, en inglés
+audio.wav                               La música y los efectos sueltos (sintetizados para este tráiler, sin muestras de nadie)
+
+El faro, su historia y los textos son inventados. Las ventanas son las reales de la aplicación.
+
+Colores: tinta #161A18 · papel #F5F6F4 · amarillo #FFCF24
+Letra: Bahnschrift (incluida en Windows)
+
+Textos, por segundo:
+  0,0  Lo que suena, por escrito
+  2,5  Vídeos, clases, llamadas
+  5,5  En tu barra de tareas
+  8,0  O flotando donde quieras
+ 10,0  Copia, guarda o subtitula
+ 12,0  Easy-Transcriptor. Transcribe la voz en tu PC. Sin cuentas. Sin internet.
+
+Para volver a generarlo, desde la carpeta del proyecto (con Python, PyAV y numpy):
+  python design/trailer/audio.py docs/trailer/audio.wav
+  npx electron design/trailer/render.mjs es 1920 docs/trailer/easy-transcriptor-trailer-9x16.mp4

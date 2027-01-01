@@ -5,6 +5,7 @@
 <title>Easy-Transcriptor</title>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="guide.css">
 </head>
 <body>
 <aside>
@@ -40,11 +41,26 @@
   <audio id="player" controls hidden></audio>
   <div class="status"><span id="status" role="status"></span><progress id="bar" max="1" hidden></progress><span id="metrics"></span></div>
 </main>
+<section id="guide" hidden>
+  <nav data-label="tutorial">
+    <div id="desk" aria-hidden="true"></div>
+    <p id="deskNote"></p>
+    <div id="topics"></div>
+  </nav>
+  <article>
+    <header>
+      <h2 id="guideTitle"></h2>
+      <button id="guideBack" class="action"><svg viewBox="0 0 24 24"><path d="M20 12H4m6-6-6 6 6 6"/></svg><span data-t="back"></span></button>
+    </header>
+    <div id="lessons"></div>
+  </article>
+</section>
 <footer>
   <label class="toggle"><input id="dock" type="checkbox" role="switch"><span data-t="dock"></span></label>
   <label class="toggle"><input id="onTop" type="checkbox" role="switch"><span data-t="onTop"></span></label>
   <button id="mini" class="action"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M11 13h7v4h-7z"/></svg><span data-t="miniMode"></span></button>
   <label id="uiRow" class="action" data-title="appLang"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9"/></svg><select id="ui"><option value="es">Español</option><option value="en">English</option></select></label>
+  <button id="help" data-title="tutorial" aria-expanded="false" aria-controls="guide">?</button>
 </footer>
 <script src="app.js" type="module"></script>
 </body>

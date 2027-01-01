@@ -1,0 +1,58 @@
+/* Tutorial: ocupa el sitio del panel y del texto; los ajustes de abajo siguen a la vista */
+[data-guide="1"] > aside, [data-guide="1"] > main { display: none; }
+#guide { grid-column: 1 / -1; display: grid; grid-template-columns: 250px 1fr; min-height: 0; }
+#guide nav { background: var(--panel); padding: 14px 12px; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+#deskNote { margin: 7px 2px 10px; font-size: 13px; color: var(--text2); }
+#topics { display: flex; flex-direction: column; gap: 1px; }
+#topics button { display: flex; align-items: center; gap: 12px; padding: 5px 10px; border-radius: 6px; font: 16px var(--title); text-align: left; }
+#topics button:hover { background: var(--sunk); }
+#topics [aria-current] { background: var(--accent) !important; color: var(--on-accent); }
+#guide article { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 14px 0 0 22px; }
+#guide header { padding-right: 22px; min-height: 34px; }
+#guide h2 { margin: 0; font: 20px var(--title); }
+#lessons { flex: 1; min-height: 0; overflow-y: auto; margin-top: 8px; padding: 0 22px 20px 0; }
+#lessons details { border-top: 1px solid var(--line); }
+#lessons summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; font: 17px var(--title); list-style: none; }
+#lessons summary svg { color: var(--text2); transition: transform .15s; }
+#lessons [open] summary svg { transform: rotate(180deg); }
+#lessons ol { margin: 0 0 14px; padding: 0; list-style: none; counter-reset: step; max-width: 66ch; }
+#lessons li { display: flex; gap: 14px; padding: 5px 0; counter-increment: step; user-select: text; }
+#lessons li::before { content: counter(step); flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 5px; background: var(--accent); color: var(--on-accent); font: 14px var(--title); }
+#lessons li span { padding-top: 2px; }
+#lessons b { font-weight: 600; }
+#lessons kbd { padding: 1px 7px; border-radius: 4px; background: var(--sunk); font: 13px var(--title); }
+#lessons table { margin-bottom: 14px; border-spacing: 0 6px; }
+#lessons td:first-child { padding-right: 36px; }
+#lessons p { margin: 0 0 16px 40px; display: flex; gap: 8px; }
+#lessons p button { padding: 6px 13px; border-radius: 5px; background: var(--sunk); }
+#lessons p button:hover { background: var(--line); }
+
+/* El escritorio en miniatura: 226 × 122 */
+#desk { position: relative; flex: none; height: 122px; border-radius: 6px; overflow: hidden; background: linear-gradient(#5c7170, #24433f); color: #161a18; }
+#desk > div { position: absolute; }
+.d-video { left: 16px; top: 16px; width: 96px; height: 62px; border-radius: 4px; background: #2b3157; display: grid; place-items: center; color: #f5f6f4; }
+.d-video u { position: absolute; bottom: 8px; width: 60px; height: 5px; border-radius: 3px; background: var(--accent); }
+.d-mic, .d-file { left: 26px; top: 26px; width: 48px; height: 48px; border-radius: 50%; background: #f5f6f4; display: grid; place-items: center; }
+.d-file { border-radius: 6px; }
+#desk .d-wave { left: 84px; top: 40px; padding: 4px 6px; border-radius: 6px; background: #161a18; }
+[data-scene="pc"] .d-wave { left: 100px; top: 36px; }
+.wave { display: flex; align-items: center; gap: 3px; height: 16px; }
+.wave b { width: 3px; height: 30%; border-radius: 2px; background: var(--accent); animation: wave 1s ease-in-out infinite alternate; }
+.wave b:nth-child(2) { animation-delay: -.7s; } .wave b:nth-child(3) { animation-delay: -.35s; } .wave b:nth-child(4) { animation-delay: -.9s; } .wave b:nth-child(5) { animation-delay: -.2s; }
+@keyframes wave { to { height: 100%; } }
+.d-window { right: 14px; top: 22px; width: 74px; height: 58px; padding: 12px 9px; border-radius: 4px; background: #f5f6f4; }
+[data-scene="text"] .d-window { left: 40px; right: 40px; top: 14px; width: auto; height: 74px; padding: 16px; }
+.lines { display: flex; flex-direction: column; gap: 6px; }
+.lines b { height: 5px; border-radius: 3px; background: #161a18; transform-origin: left; animation: write 3.2s linear infinite; }
+.lines b:nth-child(2) { animation-delay: .35s; } .lines b:nth-child(3) { width: 62%; animation-delay: .7s; }
+@keyframes write { 0%, 8% { transform: scaleX(0); } 30%, 100% { transform: none; } }
+.d-mini { left: 66px; top: 50px; width: 104px; height: 42px; padding: 9px 11px; border-radius: 6px; background: #161a18; border: 1px solid #59615d; }
+.d-mini .lines b { background: #f5f6f4; height: 4px; } .d-mini .lines { gap: 4px; }
+.d-mini em { position: absolute; right: 8px; bottom: -7px; width: 15px; height: 15px; border-radius: 50%; background: var(--accent); }
+#desk .d-task { left: 0; right: 0; bottom: 0; height: 18px; background: #161a18; display: flex; align-items: center; gap: 5px; padding: 0 8px; }
+.d-task span { width: 9px; height: 9px; border-radius: 2px; background: #59615d; }
+.d-task div { margin-left: auto; width: 108px; height: 13px; display: flex; align-items: center; gap: 5px; padding: 0 3px; border-radius: 4px; border: 1px solid #8b948f; background: #2b2f2d; }
+.d-task em { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.d-task div b { width: 78px; height: 3px; border-radius: 2px; background: #f5f6f4; transform-origin: left; animation: write 3.2s linear infinite; }
+@media (prefers-reduced-motion: reduce) { #desk b { animation: none !important; } .wave b { height: 70%; } }
+@media (max-height: 510px) { #desk, #deskNote { display: none; } }

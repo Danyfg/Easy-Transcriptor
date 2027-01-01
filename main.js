@@ -1,4 +1,4 @@
-import { app, BrowserWindow, clipboard, desktopCapturer, ipcMain, Menu, net, protocol, screen, session } from "electron";
+import { app, BrowserWindow, clipboard, desktopCapturer, ipcMain, Menu, net, protocol, screen, session, shell } from "electron";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, normalize, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -191,6 +191,8 @@ const commands = {
   dock: on => on ? dock() : undock(),
   // Como si fuera un clic en la ventana principal: Chromium lo exige para capturar el sonido.
   ui: setUi,
+  licenses: () => shell.openPath(app.isPackaged ? join(process.resourcesPath, "licencias") : fileURLToPath(new URL("./licenses", import.meta.url))),
+  repo: () => shell.openExternal("https://github.com/Danyfg/Easy-Transcriptor"),
   toggle: () => main.webContents.executeJavaScript("toggleCapture()", true),
   "copy-text": text => clipboard.writeText(text),
   "on-top"(on) { main.setAlwaysOnTop(on); change({ onTop: on }); },

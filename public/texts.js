@@ -11,7 +11,7 @@ export const TEXTS = {
     record: "Grabar", listen: "Escuchar", stopAt: time => `Detener ${time}`,
     title: "Transcripción", copy: "Copiar", saveText: "Guardar texto", subtitles: "Subtítulos",
     empty: "Elige de dónde viene el audio y pulsa el botón. También puedes soltar aquí un audio o un vídeo.",
-    dock: "Acoplar a la barra de tareas", onTop: "Siempre encima", miniMode: "Modo mini", appLang: "Idioma de la aplicación",
+    dock: "Acoplar a la barra de tareas", onTop: "Siempre encima", miniMode: "Modo mini", appLang: "Idioma de la aplicación", tutorial: "Tutorial (F1)", back: "Volver",
     // avisos
     starting: "Preparando el motor…", ready: "Listo.", loadingEs: "Cargando el modelo de español…", loadingEn: "Cargando el modelo de inglés…",
     openingAudio: "Abriendo el audio…", listeningMic: "Escuchando el micrófono…", listeningPc: "Escuchando el sonido del PC…",
@@ -45,7 +45,7 @@ export const TEXTS = {
     record: "Record", listen: "Listen", stopAt: time => `Stop ${time}`,
     title: "Transcript", copy: "Copy", saveText: "Save text", subtitles: "Subtitles",
     empty: "Choose where the audio comes from and press the button. You can also drop an audio or video file here.",
-    dock: "Dock to the taskbar", onTop: "Always on top", miniMode: "Mini mode", appLang: "App language",
+    dock: "Dock to the taskbar", onTop: "Always on top", miniMode: "Mini mode", appLang: "App language", tutorial: "Tutorial (F1)", back: "Back",
     starting: "Starting the engine…", ready: "Ready.", loadingEs: "Loading the Spanish model…", loadingEn: "Loading the English model…",
     openingAudio: "Opening the audio…", listeningMic: "Listening to the microphone…", listeningPc: "Listening to the PC sound…",
     reviewing: "Reviewing the recording…", reading: file => `Reading ${file}…`, transcribing: "Transcribing…",
@@ -77,10 +77,11 @@ export function say(ui, message) {
   return typeof text === "function" ? text(...data.map(d => say(ui, d))) : text;
 }
 
-// Rellena los textos fijos de una página: data-t (contenido) y data-title (ayuda al pasar el ratón).
+// Rellena los textos fijos de una página: data-t (contenido), data-title (ayuda al pasar el ratón) y data-label (lectores de pantalla).
 export function paint(ui) {
   document.documentElement.lang = ui;
   for (const el of document.querySelectorAll("[data-t]")) el.textContent = say(ui, el.dataset.t);
   for (const el of document.querySelectorAll("[data-title]")) el.title = say(ui, el.dataset.title);
+  for (const el of document.querySelectorAll("[data-label]")) el.ariaLabel = say(ui, el.dataset.label);
 }
 export const firstUi = () => new URLSearchParams(location.search).get("ui") ?? "es";

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Tráiler</title>
+<style>
+  :root { --ink: #161a18; --paper: #f5f6f4; --yellow: #ffcf24; --title: Bahnschrift, "Segoe UI", sans-serif; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #000; overflow: hidden; }
+  #stage { position: relative; width: 1080px; overflow: hidden; font-family: var(--title); }
+  .scene, .scene > *, .abs { position: absolute; }
+  .scene { inset: 0; overflow: hidden; }
+  .head { left: 64px; font-weight: 600; font-size: 122px; line-height: 134px; letter-spacing: -.5px; white-space: nowrap; }
+  .head span { display: block; overflow: hidden; }
+  .head i { display: block; font-style: normal; }
+  .ink { background: var(--ink); color: var(--paper); }
+  .paper { background: var(--paper); color: var(--ink); }
+  .desk { background: linear-gradient(#5c7170, #24433f 75%); color: var(--paper); }
+  .yellow { background: var(--yellow); color: var(--ink); }
+  iframe { border: 0; display: block; }
+  .win { border-radius: 9px; overflow: hidden; box-shadow: 0 0 0 1px #0003, 0 14px 40px #0005; transform-origin: 0 0; background: #fff; }
+  .win header { height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 12px; font: 12px "Segoe UI"; color: #222; }
+  .win header img { width: 16px; }
+  .win header svg { margin-left: auto; }
+  .win.dark { background: #1b1e1c; } .win.dark header { color: #ddd; }
+  .video { border-radius: 14px; overflow: hidden; box-shadow: 0 14px 40px #0005; }
+  .video svg { display: block; width: 100%; height: 100%; }
+  .cursor { width: 64px; left: 0; top: 0; filter: drop-shadow(0 3px 4px #0006); z-index: 9; }
+  .ring { width: 90px; height: 90px; margin: -45px; border-radius: 50%; border: 8px solid var(--yellow); z-index: 8; }
+  #bars i { position: absolute; background: var(--yellow); border-radius: 10px; }
+  #words { left: 64px; right: 64px; font: 600 92px/126px var(--title); }
+  #task { left: 0; transform-origin: 0 0; background: #101211; display: flex; }
+  #tray { display: flex; align-items: center; gap: 9px; padding: 0 12px 0 4px; color: #fff; font: 12px/15px "Segoe UI"; text-align: center; }
+  #tray svg { width: 16px; fill: none; stroke: #fff; stroke-width: 1.5; }
+  .apps { display: flex; gap: 8px; align-items: center; padding-left: 12px; }
+  .apps b { width: 24px; height: 24px; border-radius: 5px; }
+  .chips { left: 64px; display: flex; gap: 20px; }
+  .chips b { padding: 20px 28px; border-radius: 14px; font-size: 41px; font-weight: 600; background: #2d3330; color: var(--paper); white-space: nowrap; }
+  .chips b.on { background: var(--yellow); color: var(--ink); }
+  .sub { left: 0; right: 0; text-align: center; font: 600 46px/58px "Segoe UI"; color: #fff; }
+  .sub span { background: #000b; padding: 6px 18px; border-radius: 6px; box-decoration-break: clone; }
+  .center { left: 0; right: 0; text-align: center; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script type="module">
+const q = new URLSearchParams(location.search), lang = q.get("lang") ?? "es", H = +(q.get("h") ?? 1920), tall = H > 1600;
+const T = {
+  es: {
+    s1: ["Lo que suena,", "por escrito"], words: "Buenos días a todos. Hoy vamos a hablar de los faros y de su historia.",
+    s2: ["Vídeos, clases,", "llamadas"], speech: "El faro se enciende cada noche. Su luz guía a los barcos hasta el puerto, incluso cuando hay niebla.",
+    more: " Antes lo cuidaba un farero, que vivía aquí con su familia. Hoy funciona solo, pero la gente del pueblo sigue subiendo a ver el mar.",
+    s3: ["En tu barra", "de tareas"], s4: ["O flotando", "donde quieras"],
+    s5: ["Copia, guarda", "o subtitula"], chips: ["Copiar", "Guardar texto", "Subtítulos"], subtitle: ["Su luz guía a los barcos", "hasta el puerto"],
+    end: ["Transcribe la voz en tu PC.", "Sin cuentas. Sin internet."], tag: "Gratis · Español e inglés · Windows",
+  },
+  en: {
+    s1: ["What you hear,", "in writing"], words: "Good morning, everyone. Today we're talking about lighthouses and their history.",
+    s2: ["Videos, classes,", "calls"], speech: "The lighthouse is lit every night. Its light guides the ships into the harbor, even when there is fog.",
+    more: " A keeper used to look after it and lived here with his family. Today it runs on its own, but people from the village still climb up to see the sea.",
+    s3: ["On your", "taskbar"], s4: ["Or floating", "anywhere"],
+    s5: ["Copy, save", "or subtitle"], chips: ["Copy", "Save text", "Subtitles"], subtitle: ["Its light guides the ships", "into the harbor"],
+    end: ["Turns speech into text on your PC.", "No accounts. No internet."], tag: "Free · English and Spanish · Windows",
+  },
+}[lang];
+const CUTS = [0, 2.5, 5.5, 8, 10, 12, 14.5]; // a compás: 120 pulsos por minuto
+
+// ---- utilidades ----
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k;
+const out = k => 1 - (1 - clamp(k)) ** 4, inout = k => { k = clamp(k); return k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2; };
+const step = (t, from, long, ease = out) => ease((t - from) / long);
+const $ = (s, el = document) => el.querySelector(s);
+const el = (html, parent) => { const d = document.createElement("div"); d.innerHTML = html.trim(); return parent.appendChild(d.firstChild); };
+const voice = (i, t) => clamp(.16 + .84 * Math.abs(Math.sin(t * 7.3 + i * 1.7) * Math.sin(t * 3.1 + i * .61) * Math.cos(t * 1.3 - i * .23)) ** .7);
+
+const stage = $("#stage");
+stage.style.height = H + "px";
+const scene = cls => el(`<div class="scene ${cls}"></div>`, stage);
+function headline(parent, lines, top = tall ? 236 : 76) {
+  const h = el(`<div class="head" style="top:${top}px">${lines.map(l => `<span><i>${l}</i></span>`).join("")}</div>`, parent);
+  return (t, starts = [0, .1]) => [...h.querySelectorAll("i")].forEach((e, i) => { e.style.transform = `translateY(${(1 - step(t, starts[i], .45)) * 105}%)`; });
+}
+const CURSOR = '<svg class="abs cursor" viewBox="0 0 24 24"><path d="M4 2v18l5-4.500 3 7 3.500-1.500-3-6.800H20z" fill="#161a18" stroke="#fff" stroke-width="1.500" stroke-linejoin="round"/></svg>';
+function pointer(parent) {
+  const c = el(CURSOR, parent), ring = el('<div class="abs ring"></div>', parent);
+  return (x, y, sinceClick = -1, size = 1) => {
+    const press = sinceClick >= 0 && sinceClick < .14 ? .86 : 1;
+    c.style.transform = `translate(${x - 8 * size}px, ${y - 4 * size}px) scale(${press * size})`;
+    c.style.transformOrigin = "10px 6px";
+    const k = clamp(sinceClick / .45);
+    ring.style.cssText = `left:${x}px; top:${y}px; transform:scale(${.3 + out(k)}); opacity:${sinceClick < 0 ? 0 : 1 - k}`;
+  };
+}
+
+// ---- el vídeo del ejemplo: un faro de noche ----
+let ids = 0;
+function lighthouse(parent, style, box0 = "0 0 640 360") {
+  const n = ids++, stars = Array.from({ length: 34 }, (_, i) => `<circle cx="${(i * 197) % 640}" cy="${(i * 71) % 170}" r="${i % 4 ? .9 : 1.6}" fill="#fff" opacity="${.35 + (i % 5) / 9}"/>`).join("");
+  const box = el(`<div class="abs video" style="${style}"><svg viewBox="${box0}" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="sky${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2145"/><stop offset=".7" stop-color="#46508a"/><stop offset="1" stop-color="#7f7fae"/></linearGradient>
+    <linearGradient id="ray${n}"><stop offset="0" stop-color="#ffe48a" stop-opacity=".95"/><stop offset="1" stop-color="#ffe48a" stop-opacity="0"/></linearGradient></defs>
+    <rect y="-60" width="640" height="420" fill="url(#sky${n})"/>${stars}<circle cx="120" cy="74" r="26" fill="#f7edcf"/><circle cx="109" cy="67" r="22" fill="#232a54"/>
+    <path d="M0 250l90-46 80 30 110-52 90 60 120-38 150 50v40H0z" fill="#343c6f"/>
+    <rect y="248" width="640" height="112" fill="#1f4b5a"/><g class="sea" stroke="#3f7d8a" stroke-width="3" stroke-linecap="round">${Array.from({ length: 16 }, (_, i) => `<path d="M${(i * 131) % 640} ${264 + (i * 37) % 88}h${24 + i % 4 * 12}"/>`).join("")}</g>
+    <g class="ray" transform="rotate(0 462 110)"><path d="M462 110L-140 20V190z" fill="url(#ray${n})" transform="rotate(180 462 110)"/></g>
+    <g class="boat"><path d="M-34 0h68l-12 18h-44z" fill="#c9643a"/><path d="M0-4v-44l28 40z" fill="#f5f6f4"/><path d="M-5-4v-34l-20 30z" fill="#dfe3e0"/></g>
+    <path d="M360 300c30-50 60-62 102-62s84 20 118 62l20 60H330z" fill="#23302c"/>
+    <path d="M444 244l7-120h22l7 120z" fill="#f5f6f4"/><path d="M446.500 200l1.500-26h28l1.500 26zM449.500 148l1.300-22h22.400l1.300 22z" fill="#d5473f"/>
+    <rect x="445" y="116" width="34" height="8" rx="2" fill="#161a18"/><rect x="452" y="99" width="20" height="18" fill="#ffe48a"/><path d="M448 99l14-14 14 14z" fill="#d5473f"/>
+  </svg></div>`, parent);
+  const ray = $(".ray", box), boat = $(".boat", box), sea = $(".sea", box);
+  return { box, draw(t) {
+    ray.setAttribute("transform", `rotate(${-14 + 10 * Math.sin(t * 1.5)} 462 110)`);
+    boat.setAttribute("transform", `translate(${120 + t * 16} ${288 + 3 * Math.sin(t * 2.4)}) rotate(${2.5 * Math.sin(t * 2)})`);
+    sea.setAttribute("transform", `translate(${10 * Math.sin(t * .9)} 0)`);
+  } };
+}
+
+// ---- las ventanas de la aplicación, de verdad ----
+const frames = [];
+function appFrame(parent, page, w, h, theme) {
+  const f = el(`<iframe width="${w}" height="${h}" src="/app/${page}?ui=${lang}&theme=${theme}" style="color-scheme:${theme}"></iframe>`, parent);
+  frames.push(new Promise(resolve => { f.onload = resolve; }));
+  return f;
+}
+const mainWindow = (parent, theme, w = 800, h = 470) => {
+  const win = el(`<div class="abs win ${theme}"><header><img src="/icon.png">Easy-Transcriptor<svg width="110" height="12" fill="none" stroke="currentColor"><path d="M4 6h10M50.500 1.500h9v9h-9zM96 1l10 10m0-10L96 11"/></svg></header></div>`, parent);
+  return { win, frame: appFrame(win, "index.html", w, h, theme) };
+};
+const clock = s => `0:${String(Math.floor(s)).padStart(2, "0")}`;
+// Lo que se ha oído hasta ahora: las últimas palabras aún van en gris, como en la aplicación.
+function heard(text, k) {
+  const words = text.split(" "), n = Math.floor(clamp(k) * words.length + .001), firm = k >= 1 ? n : Math.max(0, n - 2);
+  return { text: words.slice(0, firm).join(" "), tail: (firm && n > firm ? " " : "") + words.slice(firm, n).join(" ") };
+}
+const view = (frame, state) => frame.contentWindow.push?.({ source: "pc", lang, ui: lang, live: true, busy: false, notice: "", level: 0, barTheme: "dark", ...state });
+
+// ---- 1. Las ondas se vuelven palabras ----
+const s1 = scene("ink"), h1 = headline(s1, T.s1);
+const words = el(`<div id="words" style="top:${tall ? 800 : 500}px">${T.words.split(" ").map(w => `<span>${w}</span>`).join(" ")}</div>`, s1);
+const bars = el('<div id="bars" style="inset:0"></div>', s1), BARS = 27;
+for (let i = 0; i < BARS; i++) bars.append(document.createElement("i"));
+let slots;
+function layoutWords() {
+  const top = stage.getBoundingClientRect().top, spans = [...words.children], per = BARS / spans.length;
+  slots = spans.flatMap((s, w) => {
+    const r = s.getBoundingClientRect(), from = Math.round(w * per), n = Math.round((w + 1) * per) - from;
+    return Array.from({ length: n }, (_, j) => ({ w, x: r.left + r.width * j / n, y: r.top - top + 20, wide: r.width / n + (j < n - 1 ? 12 : 0), high: 74 }));
+  });
+}
+function draw1(t) {
+  h1(t, [-.3, 1.15]);
+  const mid = (tall ? 800 : 500) + 240;
+  slots.forEach((s, i) => {
+    const k = inout((t - 1 - i * .008) / .5), h = (tall ? 720 : 470) * voice(i, t + .9) * (.45 + .55 * Math.sin(Math.PI * (i + .5) / BARS));
+    const x = 64 + i * (952 - 20) / (BARS - 1), gone = clamp((t - 1.52 - s.w * .022) / .16);
+    bars.children[i].style.cssText = `left:${mix(x, s.x, k)}px; top:${mix(mid - h / 2, s.y, k)}px; width:${mix(20, s.wide, k)}px; height:${mix(Math.max(20, h), s.high, k)}px; opacity:${1 - gone}`;
+    words.children[s.w].style.opacity = gone;
+  });
+}
+
+// ---- 2. Un vídeo y la ventana principal ----
+const s2 = scene("paper"), h2 = headline(s2, T.s2), v2 = lighthouse(s2, tall ? "left:64px; top:560px; width:952px; height:520px" : "left:64px; top:376px; width:952px; height:380px");
+const m2 = mainWindow(s2, "light"), p2 = pointer(s2);
+function draw2(t) {
+  h2(t); v2.draw(t);
+  v2.box.style.transform = `translateY(${(1 - step(t, .05, .5)) * 60}px)`; v2.box.style.opacity = step(t, .05, .2, k => clamp(k));
+  const top = tall ? 1140 : 800, zoom = inout((t - .85) / .5), scale = mix(1.19, 1.96, zoom), rise = (1 - step(t, .12, .55)) * 300;
+  const x = mix(64, 1080 - 800 * 1.96, zoom), y = top + rise; // se acerca al texto
+  m2.win.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+  const live = t >= .72, k = (t - .95) / 1.85;
+  m2.frame.contentWindow.drive?.({ live, time: clock(Math.max(0, t - .72)), level: live ? voice(3, t) : 0, ...heard(T.speech + T.more, live ? k : 0) });
+  const cx = 64 + 125 * 1.19, cy = top + (32 + 393) * 1.19, go = step(t, .25, .42);
+  p2(mix(700, cx + 40, go), mix(top + 260, cy, go) + rise, t - .7); // pulsa Escuchar
+  s2.lastChild.previousSibling.style.visibility = s2.lastChild.style.visibility = t < .98 ? "" : "hidden";
+}
+
+// ---- 3. La barra de tareas ----
+const s3 = scene("desk"), h3 = headline(s3, T.s3), v3 = lighthouse(s3, tall ? "left:64px; top:580px; width:952px; height:800px" : "left:64px; top:390px; width:952px; height:500px");
+const task = el(`<div id="task" class="abs"><div class="apps">${["#4f8fd9", "#e0a13c", "#4caf7a", "#b56bd1"].map(c => `<b style="background:${c}"></b>`).join("")}</div>
+  <div id="slot" style="margin-left:150px"></div><div id="tray"><svg viewBox="0 0 16 16"><path d="M3 10l5-5 5 5"/></svg><svg viewBox="0 0 16 16"><path d="M2 6v4h3l4 3V3L5 6zM11.500 5.500a4 4 0 0 1 0 5"/></svg><span>18:30<br>14/01/2027</span></div></div>`, s3);
+const bar3 = appFrame($("#slot"), "bar.html", 340, 40, "dark"), p3 = pointer(s3);
+function draw3(t) {
+  h3(t); v3.draw(t + 3);
+  const near = 2.6, zoom = inout((t - .25) / .7), scale = mix(1.62, near, zoom), width = task.offsetWidth, bottom = tall ? 1600 : 1190;
+  const slot = $("#slot").offsetLeft, x = mix(1080 - width * 1.62, 64 - slot * near + 34, zoom), y = bottom - 40 * scale;
+  task.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+  task.style.boxShadow = `-900px 0 0 #101211, 900px 0 0 #101211, 0 900px 0 880px #0a0b0a`;
+  const live = t >= 1.02;
+  view(bar3, { live, level: live ? voice(5, t) : 0, time: live ? clock(t - 1.02) : "0:00", ...heard(T.speech, live ? (t - 1.05) / 1.3 : 0) });
+  const bx = x + (slot + 24) * scale, by = y + 20 * scale, go = step(t, .35, .6);
+  p3(mix(820, bx, go), mix(bottom + 260, by + 6, go) + step(t, 1.3, .5) * 150, t - 1);
+}
+
+// ---- 4. El modo mini, sobre un vídeo a pantalla completa ----
+const s4 = scene("ink"), v4 = lighthouse(s4, `left:0; top:0; width:1080px; height:${H}px; border-radius:0`, `${462 - 194400 / H} ${tall ? -46 : -24} ${388800 / H} 360`);
+el('<div class="abs" style="inset:0; background:linear-gradient(#0d1020cc, #0d102033 45%, #0000 60%)"></div>', s4);
+const h4 = headline(s4, T.s4), miniBox = el('<div class="abs" style="transform-origin:0 0"></div>', s4), mini4 = appFrame(miniBox, "mini.html", 500, 190, "dark"), p4 = pointer(s4);
+function draw4(t) {
+  h4(t); v4.draw(t * 1.2 + 2);
+  const k = inout((t - .55) / .8), s = 1.72, x = mix(150, 110, k), y = mix(tall ? 850 : 520, tall ? 1400 : 985, k), grab = clamp(step(t, .5, .1) - step(t, 1.4, .12));
+  miniBox.style.transform = `translate(${x}px, ${y}px) scale(${s * (1 + .025 * grab)}) `;
+  view(mini4, { live: true, level: voice(4, t), time: clock(12 + t), ...heard(T.speech, .3 + t / 2.6) });
+  p4(x + 745, y + 62, t - .5);
+}
+
+// ---- 5. Copiar, guardar, subtítulos ----
+const s5 = scene("ink"), h5 = headline(s5, T.s5), v5 = lighthouse(s5, tall ? "left:64px; top:580px; width:952px; height:760px" : "left:64px; top:390px; width:952px; height:560px");
+const sub = el(`<div class="abs sub" style="bottom:34px"><span>${T.subtitle.join("</span><br><span>")}</span></div>`, v5.box);
+const sheet = el(`<div class="abs" style="inset:0; background:var(--paper); color:var(--ink); padding:50px 54px; font:400 ${tall ? 60 : 50}px/${tall ? 92 : 78}px 'Segoe UI'"><span style="padding:4px 0; box-decoration-break:clone"></span></div>`, v5.box);
+sheet.firstChild.textContent = T.speech;
+const chips = el(`<div class="abs chips" style="top:${tall ? 1400 : 1010}px">${T.chips.map(c => `<b>${c}</b>`).join("")}</div>`, s5);
+const file = el(`<div class="abs" style="left:54px; bottom:44px; display:flex; align-items:center; gap:20px; padding:16px 26px; border-radius:12px; background:var(--ink); color:var(--paper); font:600 38px var(--title)"><svg width="44" viewBox="0 0 24 24" fill="none" stroke="#ffcf24" stroke-width="1.800" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h4"/></svg>${lang === "es" ? "faro.txt" : "lighthouse.txt"}</div>`, sheet);
+function draw5(t) {
+  h5(t); v5.draw(t + 1);
+  const at = t < .7 ? 0 : t < 1.25 ? 1 : 2;
+  [...chips.children].forEach((c, i) => { c.classList.toggle("on", i === at && t > .2); c.style.transform = `translateY(${(1 - step(t, .08 + i * .05, .4)) * 80}px) scale(${i === at && t > .2 ? 1.04 : 1})`; c.style.opacity = step(t, .08 + i * .05, .2, k => clamp(k)); });
+  const mark = step(t, .2, .3, inout) * 100;
+  sheet.firstChild.style.background = at ? "none" : `linear-gradient(90deg, #ffcf24 ${mark}%, transparent ${mark}%)`;
+  file.style.transform = `translateY(${(1 - step(t, .7, .35)) * 160}px)`;
+  sheet.style.transform = `translateY(${-step(t, 1.25, .4, inout) * 101}%)`;
+  sub.style.opacity = step(t, 1.5, .15, k => clamp(k));
+}
+
+// ---- 6. Cierre ----
+const s6 = scene("yellow"), ICON = [[95, 92], [165, 211], [235, 311], [305, 171], [375, 101]]; // las barras del icono: x y alto, sobre 512
+const logo = el(`<div class="abs" style="left:${540 - 165}px; top:${tall ? 330 : 70}px; width:330px; height:330px"></div>`, s6);
+ICON.forEach(() => el('<div class="abs" style="background:var(--ink); border-radius:30px; width:42px"></div>', logo));
+const top6 = tall ? 690 : 400;
+const name = el(`<div class="abs center" style="top:${top6}px; font-weight:600; font-size:124px; line-height:140px">Easy-Transcriptor</div>`, s6);
+const lines6 = T.end.map((l, i) => el(`<div class="abs center" style="top:${top6 + 158 + i * 62}px; font-size:50px; line-height:62px; font-weight:400">${l}</div>`, s6));
+const tag = el(`<div class="abs center" style="top:${top6 + 312}px; font-size:40px; font-weight:600">${T.tag}</div>`, s6);
+const m6 = mainWindow(s6, "dark", 800, 470);
+function draw6(t) {
+  const calm = step(t, .1, .9, inout);
+  ICON.forEach(([x, h], i) => {
+    const high = mix(330 * voice(i * 3, t + 4), h, calm) * step(t, 0, .25), b = logo.children[i];
+    b.style.left = (x - 95) * 1.0 + "px"; b.style.height = high + "px"; b.style.top = 165 - high / 2 + "px";
+  });
+  const show = (e, from) => { e.style.opacity = step(t, from, .25, k => clamp(k)); e.style.transform = `translateY(${(1 - step(t, from, .5)) * 46}px)`; };
+  show(name, .2); show(lines6[0], .42); show(lines6[1], .54); show(tag, .78);
+  m6.win.style.transform = `translate(64px, ${(tall ? 1190 : 850) + (1 - step(t, .3, .7)) * 500}px) scale(1.19)`;
+  m6.frame.contentWindow.drive?.({ live: true, time: "0:12", level: voice(2, t), ...heard(T.speech, .55 + t / 4) });
+}
+
+const scenes = [[s1, draw1], [s2, draw2], [s3, draw3], [s4, draw4], [s5, draw5], [s6, draw6]];
+window.seek = t => {
+  const now = Math.max(0, CUTS.findLastIndex(c => t >= c));
+  scenes.forEach(([s, draw], i) => { const on = i === Math.min(now, scenes.length - 1); s.style.visibility = on ? "visible" : "hidden"; s.style.zIndex = on ? 1 : 0; if (on) draw(t - CUTS[i]); });
+};
+window.duration = CUTS.at(-1);
+await Promise.all([...frames, document.fonts.ready]);
+await new Promise(r => setTimeout(r, 300));
+layoutWords();
+seek(0);
+window.ready = true;
+</script>
+</body>
+</html>
