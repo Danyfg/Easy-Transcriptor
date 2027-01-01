@@ -1,0 +1,32 @@
+/* Colores de Easy Capture */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f5f6f4, #2b2f2d);
+  --panel: light-dark(#e7eae7, #232624);
+  --sunk: light-dark(#d9ddda, #3a3f3c);
+  --line: light-dark(#cfd4d1, #434946);
+  --key: light-dark(#ffffff, #3a3f3c);
+  --text: light-dark(#161a18, #f1f3f0);
+  --text2: light-dark(#4f5753, #b3bbb6);
+  --control: light-dark(#7c8580, #8b948f);
+  --frame: light-dark(#161a18, #ffcf24);
+  --danger: light-dark(#b31f25, #ff938d);
+  --accent: #ffcf24;
+  --accent-hi: #ffdb57;
+  --on-accent: #161a18;
+  --float: #161a18;
+  --float-text: #f5f6f4;
+  --float-text2: #b9c0bc;
+  --float-hi: #2d3330;
+  --record: #ff4a45;
+  --title: Bahnschrift, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 14px/1.5 "Segoe UI", sans-serif; color: var(--text); user-select: none; cursor: default; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; }
+button:disabled { opacity: .45; }
+:focus-visible { outline: 2px solid var(--frame); outline-offset: 2px; }
+svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.stop-icon { display: block; width: 12px; height: 12px; border-radius: 2px; background: var(--record); }
+.play-icon { display: block; width: 0; border: 7px solid transparent; border-left: 11px solid currentColor; border-right: 0; }

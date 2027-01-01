@@ -1,0 +1,48 @@
+{
+  "name": "easy-transcriptor",
+  "productName": "Easy-Transcriptor",
+  "version": "1.3.0",
+  "description": "Transcripción de voz en local con TinyASR",
+  "author": "Danyfg",
+  "private": true,
+  "type": "module",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "build": {
+    "appId": "local.prueba-tinyasr",
+    "files": [
+      "main.js",
+      "taskbar.js",
+      "taskbar-icons.js",
+      "preload.cjs",
+      "public/**/*"
+    ],
+    "electronLanguages": [
+      "es",
+      "en-US"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "Instalar-Easy-Transcriptor.exe",
+      "installerIcon": "icon.ico",
+      "uninstallerIcon": "icon.ico",
+      "installerHeaderIcon": "icon.ico"
+    },
+    "npmRebuild": false
+  },
+  "devDependencies": {
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "koffi": "^3.6.0"
+  }
+}

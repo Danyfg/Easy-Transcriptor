@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Modo mini</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  :root { color-scheme: dark; }
+  body { height: 100vh; padding: 2px; display: flex; flex-direction: column; align-items: center; gap: 8px; overflow: hidden; color: var(--float-text); -webkit-app-region: drag; }
+  #box { flex: 1; min-height: 0; width: 100%; padding: 12px 18px; background: rgb(22 26 24 / .95); border: 1px solid #434946; border-radius: 10px; }
+  #lines { height: 100%; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; font-size: 18px; line-height: 26px; }
+  #lines p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #tail, .info { color: var(--float-text2); }
+  #pill { flex: none; height: 50px; display: flex; align-items: center; gap: 4px; padding: 0 10px; background: var(--float); border: 1px solid #434946; border-radius: 10px; font: 15px var(--title); }
+  button { -webkit-app-region: no-drag; height: 34px; min-width: 34px; padding: 0 8px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 6px; }
+  button:hover:enabled { background: var(--float-hi); }
+  #toggle { width: 38px; height: 38px; margin: 0 6px; padding: 0; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
+  #toggle:hover:enabled { background: var(--accent-hi); }
+  #toggle .stop-icon { background: var(--on-accent); }
+  #toggle .play-icon { margin-left: 3px; }
+  #time { min-width: 46px; text-align: center; font-variant-numeric: tabular-nums; }
+  hr { width: 1px; height: 22px; margin: 0 6px; border: 0; background: #434946; }
+</style>
+</head>
+<body>
+<div id="box"><div id="lines"><p><span id="text"></span><span id="tail"></span></p></div></div>
+<div id="pill">
+  <button id="source" data-title="switchSource"></button>
+  <button id="toggle"><i></i></button>
+  <span id="time"></span>
+  <hr>
+  <button id="lang" data-title="switchLang"></button>
+  <button id="copy" data-title="copyText"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></svg></button>
+  <hr>
+  <button id="open" data-title="expand"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>
+  <button id="mini-close" data-title="hide"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+</div>
+<script src="view.js" type="module"></script>
+</body>
+</html>

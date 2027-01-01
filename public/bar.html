@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Barra</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  :root { color-scheme: dark; }
+  :root[data-theme="light"] { color-scheme: light; }
+  body { height: 100vh; padding: 3px 6px; overflow: hidden; }
+  /* Una sola caja para todo: se ve dónde empieza y dónde acaba */
+  #box { height: 100%; max-height: 42px; position: relative; top: 50%; transform: translateY(-50%); display: flex; align-items: center; overflow: hidden;
+    background: light-dark(#fff, #2b2f2d); border: 1px solid light-dark(#b4bcb8, #59615d); border-radius: 10px; }
+  #toggle { flex: none; width: 26px; height: 26px; margin: 0 9px 0 5px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
+  #toggle:hover:enabled { background: var(--accent-hi); }
+  #toggle .play-icon { margin-left: 2px; border-width: 5px; border-left-width: 9px; border-right: 0; }
+  #toggle .stop-icon { width: 10px; height: 10px; background: var(--on-accent); }
+  #level { flex: none; width: 3px; height: 20px; margin-right: 9px; border-radius: 2px; background: light-dark(#0002, #fff3); display: flex; align-items: flex-end; overflow: hidden; }
+  #level::after { content: ""; width: 100%; height: 100%; background: light-dark(#161a18, var(--accent)); transform-origin: bottom; transform: scaleY(var(--level, 0)); }
+  #open { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: center; text-align: left; }
+  #lines { width: 100%; max-height: 30px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; font-size: 12px; line-height: 15px; }
+  #lines p { margin: 0; overflow-wrap: anywhere; }
+  #tail, .info { color: var(--text2); }
+  #time { flex: none; padding: 0 11px 0 9px; font: 13px var(--title); color: var(--text2); font-variant-numeric: tabular-nums; }
+  @media (max-height: 36px) { #lines { max-height: 15px; } #toggle { width: 20px; height: 20px; } }
+</style>
+</head>
+<body>
+<div id="box">
+<button id="toggle"><i></i></button>
+<span id="level"></span>
+<button id="open" data-title="openWindow"><span id="lines"><p><span id="text"></span><span id="tail"></span></p></span></button>
+<span id="time"></span>
+</div>
+<script src="view.js" type="module"></script>
+</body>
+</html>
